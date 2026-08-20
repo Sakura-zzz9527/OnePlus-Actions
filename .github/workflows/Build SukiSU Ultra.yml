@@ -314,7 +314,25 @@ jobs:
           rm -rf ./sukisu_setup.bin
           
           echo "✅ SukiSU Ultra配置完成"
-          
+
+      - name: "🩹 Fix SukiSU sulog argument type | 修复SukiSU sulog参数类型"
+        run: |
+          set -e
+          SULOG_FILE="kernel_workspace/kernel_platform/common/drivers/kernelsu/sulog/event.c"
+
+          if [ ! -f "$SULOG_FILE" ]; then
+            echo "未找到 SukiSU sulog 源文件，跳过兼容性修复"
+            exit 0
+          fi
+
+          if grep -qF 'const struct user_arg_ptr argv, gfp_t gfp' "$SULOG_FILE" \
+            && grep -qF '#define USER_ARG_NULL user_arg_null_ptr()' "$SULOG_FILE"; then
+            sed -i 's|#define USER_ARG_NULL user_arg_null_ptr()|#define USER_ARG_NULL (*user_arg_null_ptr())|' "$SULOG_FILE"
+            echo "已修复 SUSFS Off 路径下 USER_ARG_NULL 参数类型"
+          else
+            echo "SukiSU sulog 参数类型无需修复"
+          fi
+
       - name: "🔧 Setup Patches | 配置补丁"
         run: |
           cd kernel_workspace
