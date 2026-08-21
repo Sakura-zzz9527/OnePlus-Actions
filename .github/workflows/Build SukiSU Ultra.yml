@@ -325,7 +325,8 @@ jobs:
             exit 0
           fi
 
-          if grep -qF 'const struct user_arg_ptr argv, gfp_t gfp' "$SULOG_FILE" \
+          if [ "${{ github.event.inputs.SUSFS }}" == "Off" ] \
+            && grep -qF 'const struct user_arg_ptr argv, gfp_t gfp' "$SULOG_FILE" \
             && grep -qF '#define USER_ARG_NULL user_arg_null_ptr()' "$SULOG_FILE"; then
             sed -i 's|#define USER_ARG_NULL user_arg_null_ptr()|#define USER_ARG_NULL (*user_arg_null_ptr())|' "$SULOG_FILE"
             echo "已修复 SUSFS Off 路径下 USER_ARG_NULL 参数类型"
